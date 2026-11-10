@@ -20,8 +20,11 @@ public struct NewCarbEntry: CarbEntry, Equatable, RawRepresentable {
     public let foodType: String?
     public let absorptionTime: TimeInterval?
     public let favoriteFoodID: String?
+    /// When false, `CarbStore.addCarbEntry` keeps the entry in the carb store (it still counts for COB and
+    /// glucose prediction) but does not write a corresponding carbohydrate sample to HealthKit.
+    public let savesToHealthKit: Bool
 
-    public init(date: Date = Date(), syncIdentifier: String, quantity: LoopQuantity, startDate: Date, foodType: String?, absorptionTime: TimeInterval?, favoriteFoodID: String? = nil) {
+    public init(date: Date = Date(), syncIdentifier: String, quantity: LoopQuantity, startDate: Date, foodType: String?, absorptionTime: TimeInterval?, favoriteFoodID: String? = nil, savesToHealthKit: Bool = true) {
         self.date = date
         self.syncIdentifier = syncIdentifier
         self.quantity = quantity
@@ -29,6 +32,7 @@ public struct NewCarbEntry: CarbEntry, Equatable, RawRepresentable {
         self.foodType = foodType
         self.absorptionTime = absorptionTime
         self.favoriteFoodID = favoriteFoodID
+        self.savesToHealthKit = savesToHealthKit
     }
 
     public init?(rawValue: RawValue) {
@@ -48,7 +52,8 @@ public struct NewCarbEntry: CarbEntry, Equatable, RawRepresentable {
             startDate: startDate,
             foodType: rawValue["foodType"] as? String,
             absorptionTime: rawValue["absorptionTime"] as? TimeInterval,
-            favoriteFoodID: rawValue["favoriteFoodID"] as? String
+            favoriteFoodID: rawValue["favoriteFoodID"] as? String,
+            savesToHealthKit: rawValue["savesToHealthKit"] as? Bool ?? true
         )
     }
 
@@ -63,6 +68,10 @@ public struct NewCarbEntry: CarbEntry, Equatable, RawRepresentable {
         rawValue["foodType"] = foodType
         rawValue["absorptionTime"] = absorptionTime
         rawValue["favoriteFoodID"] = favoriteFoodID
+
+        if !savesToHealthKit {
+            rawValue["savesToHealthKit"] = false
+        }
 
         return rawValue
     }

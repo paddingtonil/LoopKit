@@ -390,7 +390,9 @@ extension CarbStore {
                             return
                         }
 
-                        self.saveEntryToHealthKit(newObject)
+                        if entry.savesToHealthKit {
+                            self.saveEntryToHealthKit(newObject)
+                        }
 
                         result = .success(StoredCarbEntry(managedObject: newObject))
                         inserted = true
