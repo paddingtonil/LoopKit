@@ -43,7 +43,13 @@ public class PredictedGlucoseChart: GlucoseChart, ChartProviding {
 
     public var preMealOverride: TemporaryScheduleOverride?
 
-    public var scheduleOverride: TemporaryScheduleOverride?
+    public var scheduleOverride: TemporaryScheduleOverride? {
+        didSet {
+            if oldValue != scheduleOverride {
+                targetGlucosePoints = []
+            }
+        }
+    }
 
     private var targetGlucosePoints = [TargetChartBar]()
 
@@ -90,7 +96,9 @@ extension PredictedGlucoseChart {
         if targetGlucosePoints.isEmpty, xAxisValues.count > 1, let schedule = targetGlucoseSchedule {
 
             // TODO: This only considers one override: pre-meal or an active override. ChartPoint.barsForGlucoseRangeSchedule needs to accept list of overridden ranges.
-            let potentialOverride = (preMealOverride?.isActive() ?? false) ? preMealOverride : (scheduleOverride?.isActive() ?? false) ? scheduleOverride : nil
+            // DIY: a schedule override that has not started yet (a scheduled preset that will start on its
+            // own) is drawn from its start too, so the chart shows the range the forecast doses toward.
+            let potentialOverride = (preMealOverride?.isActive() ?? false) ? preMealOverride : (scheduleOverride.map { !$0.hasFinished() } ?? false) ? scheduleOverride : nil
             targetGlucosePoints = ChartPoint.barsForGlucoseRangeSchedule(schedule, unit: glucoseUnit, xAxisValues: xAxisValues, considering: potentialOverride)
         }
         
